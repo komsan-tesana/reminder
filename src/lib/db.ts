@@ -143,6 +143,11 @@ export function loadBuddyStats(now: Date = new Date()): BuddyStats {
 }
 export const saveBuddyStats = (s: BuddyStats) => write(BUDDY_KEY, s)
 
+const FULL_KEY = 'reminder.detailFull.v1'
+/** the detail panel fills the whole window (calendar hidden behind a date popover) */
+export const loadDetailFull = (): boolean => read<unknown>(FULL_KEY, false) === true
+export const saveDetailFull = (v: boolean) => write(FULL_KEY, v)
+
 export const savePanelSize = (s: { w: number | null; h: number | null }) => write(PANEL_KEY, s)
 
 export const saveSettings = (s: Settings) => write(SETTINGS_KEY, s)

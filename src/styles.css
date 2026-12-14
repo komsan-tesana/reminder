@@ -83,6 +83,15 @@ main.with-panel { grid-template-columns: minmax(0, 1fr); grid-template-rows: min
 main.with-side { --cal-w: clamp(340px, 32vw, 460px); grid-template-columns: minmax(0, 1fr) 12px var(--panel-w, calc(100% - var(--cal-w) - 12px)); grid-template-rows: minmax(0, 1fr); gap: 0; }
 main.with-side .fc-toolbar { flex-wrap: wrap; gap: 6px; }
 main.with-side .fc-toolbar-title { font-size: 1.1em; }
+/* full-window detail: the calendar stays mounted (its state survives) but is hidden; a date popover in the panel header replaces it */
+main.with-full { grid-template-columns: minmax(0, 1fr); grid-template-rows: minmax(0, 1fr); gap: 0; }
+main.with-full > .cal { display: none; }
+.mini-count { display: block; margin: 0 auto; width: fit-content; min-width: 18px; padding: 0 5px; border-radius: 9px; font-size: 11px; line-height: 16px; color: #fff; font-weight: 600; }
+.mini-count.tone-assigned { background: var(--assigned); }
+.mini-count.tone-pending { background: var(--pending); }
+.mini-count.tone-unassigned { background: var(--unassigned); }
+.mini-count.tone-none { background: var(--muted); }
+.rdp-day_button:has(.mini-count) { flex-direction: column; }
 .fc-host .day-selected { box-shadow: inset 0 0 0 2px var(--accent); }
 .day-step { display: flex; gap: 4px; align-items: center; margin-right: 6px; }
 .resizer { cursor: col-resize; touch-action: none; position: relative; outline: none; }

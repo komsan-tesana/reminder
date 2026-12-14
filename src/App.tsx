@@ -4,13 +4,14 @@ import DetailPanel from './components/DetailPanel'
 import FilterBar from './components/FilterBar'
 import BottomSheet from './components/BottomSheet'
 import Select from './components/Select'
+import MiniCalendar from './components/MiniCalendar'
 import ResizeHandle, { EDGE_W, MAX_VH, type PanelSize } from './components/ResizeHandle'
 import { toast } from 'sonner'
 import Toasts from './components/Toasts'
 import Buddy from './components/Buddy'
 import PawIcon from './components/PawIcon'
 import type { ReminderDraft } from './components/ReminderModal'
-import { db, deleteShipments, editShipments, loadBuddyStats, loadPanelSize, loadSettings, saveBuddyStats, restoreBackup, savePanelSize, saveSettings, type Settings } from './lib/db'
+import { db, deleteShipments, editShipments, loadBuddyStats, loadDetailFull, loadPanelSize, saveDetailFull, loadSettings, saveBuddyStats, restoreBackup, savePanelSize, saveSettings, type Settings } from './lib/db'
 import { availableFields, effectiveGroupBy, groupOptions } from './lib/available'
 import { applyFilters, NO_FILTERS } from './lib/filters'
 import type { Group, Tone } from './lib/group'
@@ -87,8 +88,16 @@ export default function App() {
   const [focusDate, setFocusDate] = useState<string | null>(null)
   const [bannerOff, setBannerOff] = useState(false)
   const [panelSize, setPanelSize] = useState<PanelSize>(loadPanelSize)
+  const [fullPref, setFullPref] = useState(loadDetailFull)
   const stacked = useMedia('(max-width: 820px)')
   const side = settings.layout === 'side'
+  // full window only where the side-by-side layout applies; the phone keeps its bottom sheet
+  const full = fullPref && !stacked && !!selection
+  const toggleFull = () =>
+    setFullPref((v) => {
+      saveDetailFull(!v)
+      return !v
+    })
   const [stats, setStats] = useState<BuddyStats>(loadBuddyStats)
   const statsRef = useRef(stats)
   const mainRef = useRef<HTMLElement>(null)
@@ -588,7 +597,7 @@ export default function App() {
 
       <main
         ref={mainRef}
-        className={selection ? (stacked ? 'sheet-open' : side ? 'with-side' : 'with-panel') : ''}
+        className={selection ? (stacked ? 'sheet-open' : full ? 'with-full' : side ? 'with-side' : 'with-panel') : ''}
         style={
           {
             // capped so a saved size never swallows a smaller window
@@ -650,7 +659,7 @@ export default function App() {
             )}
           </div>
         </section>
-        {selection && !stacked && (
+        {selection && !stacked && !full && (
           <ResizeHandle
             container={mainRef}
             stacked={!side}
@@ -675,6 +684,21 @@ export default function App() {
             prevDate={neighbours.prev}
             nextDate={neighbours.next}
             onStep={stepDay}
+            full={full}
+            onToggleFull={toggleFull}
+            picker={
+              <MiniCalendar
+                date={selection.date}
+                shipments={visible}
+                groupBy={groupBy}
+                era={settings.era}
+                toneVisible={toneVisible}
+                onPick={(date) => {
+                  setFocusDate(date)
+                  setSelection({ date, key: null })
+                }}
+              />
+            }
           />
         )}
         {selection && stacked && (
