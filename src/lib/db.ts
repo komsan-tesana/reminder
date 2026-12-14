@@ -42,7 +42,7 @@ export const DEFAULT_SETTINGS: Settings = {
   era: 'BE',
   groupBy: 'customer',
   theme: 'system',
-  layout: 'bottom',
+  layout: 'side',
   notify: { enabled: false, time: '08:00', today: true, daysAhead: 1, sound: true },
   display: { statusColors: true, tones: DEFAULT_TONES },
   buddy: { visible: true, sound: false, skin: 'calico', outfit: 'none', toy: 'notoy' },

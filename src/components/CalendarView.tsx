@@ -21,13 +21,15 @@ type Props = {
   poNos: string[]
   /** phone layout: no chips, each day shows its row count and the day opens in the bottom sheet */
   compact: boolean
+  /** the day open in the detail panel; its cell gets an outline */
+  selectedDate?: string | null
   onSelectGroup: (g: Group) => void
   onSelectDate: (date: string) => void
 }
 
 type TitleArg = { date: { year: number; month: number; day: number } }
 
-export default function CalendarView({ shipments, era, groupBy, toneVisible, focusDate, poNos, compact, onSelectGroup, onSelectDate }: Props) {
+export default function CalendarView({ shipments, era, groupBy, toneVisible, focusDate, poNos, compact, selectedDate, onSelectGroup, onSelectDate }: Props) {
   const ref = useRef<FullCalendar>(null)
   const host = useRef<HTMLDivElement>(null)
   const [viewType, setViewType] = useState('dayGridMonth')
@@ -144,6 +146,7 @@ export default function CalendarView({ shipments, era, groupBy, toneVisible, foc
       titleFormat={title as never}
       events={events}
       dayMaxEvents={4}
+      dayCellClassNames={(arg) => (selectedDate && dayjs(arg.date).format('YYYY-MM-DD') === selectedDate ? ['day-selected'] : [])}
       dayCellContent={
         monthCounts || marks.byDate.size
           ? (arg) => {
