@@ -1,3 +1,4 @@
+import { flushSync } from 'react-dom'
 import { lazy, Suspense, useCallback, useEffect, useMemo, useRef, useState } from 'react'
 import CalendarView from './components/CalendarView'
 import DetailPanel from './components/DetailPanel'
@@ -93,11 +94,15 @@ export default function App() {
   const side = settings.layout === 'side'
   // full window only where the side-by-side layout applies; the phone keeps its bottom sheet
   const full = fullPref && !stacked && !!selection
-  const toggleFull = () =>
-    setFullPref((v) => {
-      saveDetailFull(!v)
-      return !v
-    })
+  const toggleFull = () => {
+    const next = !fullPref
+    saveDetailFull(next)
+    const apply = () => flushSync(() => setFullPref(next))
+    // the browser morphs panel and calendar between the two layouts; where unsupported (or motion is reduced) it just switches
+    const vt = (document as Document & { startViewTransition?: (cb: () => void) => unknown }).startViewTransition
+    if (vt && !window.matchMedia('(prefers-reduced-motion: reduce)').matches) vt.call(document, apply)
+    else apply()
+  }
   const [stats, setStats] = useState<BuddyStats>(loadBuddyStats)
   const statsRef = useRef(stats)
   const mainRef = useRef<HTMLElement>(null)
