@@ -1,7 +1,7 @@
 import Modal from './Modal'
 import Select from './Select'
 import Checkbox from './Checkbox'
-import { DEFAULT_TONES, type DisplaySettings } from '../lib/db'
+import { DEFAULT_TONES, type DisplaySettings, type PanelLayout } from '../lib/db'
 import type { Tone } from '../lib/group'
 import { THEMES, THEME_LABEL } from '../lib/theme'
 import type { Era, GroupBy, Theme } from '../types'
@@ -10,10 +10,12 @@ type Props = {
   display: DisplaySettings
   era: Era
   theme: Theme
+  layout: PanelLayout
   groupBy: GroupBy
   groupChoices: { value: GroupBy; label: string }[]
   onEra: (e: Era) => void
   onTheme: (t: Theme) => void
+  onLayout: (l: PanelLayout) => void
   onGroupBy: (g: GroupBy) => void
   onChange: (d: DisplaySettings) => void
   onClose: () => void
@@ -25,7 +27,7 @@ const TONES: { tone: Tone; label: string; hint: string }[] = [
   { tone: 'unassigned', label: 'ยังไม่จัดรถ', hint: 'ยังไม่มีคนขับ/รถ' },
 ]
 
-export default function SettingsModal({ display, era, theme, groupBy, groupChoices, onEra, onTheme, onGroupBy, onChange, onClose }: Props) {
+export default function SettingsModal({ display, era, theme, layout, groupBy, groupChoices, onEra, onTheme, onLayout, onGroupBy, onChange, onClose }: Props) {
   const setTone = (tone: Tone, patch: Partial<DisplaySettings['tones'][Tone]>) =>
     onChange({ ...display, tones: { ...display.tones, [tone]: { ...display.tones[tone], ...patch } } })
 
@@ -52,6 +54,18 @@ export default function SettingsModal({ display, era, theme, groupBy, groupChoic
             </button>
           ))}
         </div>
+      </div>
+
+      <h3>การจัดวางรายละเอียด</h3>
+      <div className="form">
+        <div className="seg" role="radiogroup" aria-label="การจัดวางรายละเอียด">
+          {([['bottom', '⬓ บน-ล่าง'], ['side', '◧ ซ้าย-ขวา']] as const).map(([v, label]) => (
+            <button key={v} role="radio" aria-checked={layout === v} className={layout === v ? 'on' : ''} onClick={() => onLayout(v)}>
+              {label}
+            </button>
+          ))}
+        </div>
+        <span className="muted small">ใช้กับหน้าจอกว้าง · ปฏิทินอยู่ซ้าย รายละเอียดอยู่ขวา หรือปฏิทินอยู่บน รายละเอียดอยู่ล่าง · บนมือถือใช้แผงเลื่อนขึ้นเสมอ</span>
       </div>
 
       <h3>ปฏิทิน</h3>

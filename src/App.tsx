@@ -4,7 +4,7 @@ import DetailPanel from './components/DetailPanel'
 import FilterBar from './components/FilterBar'
 import BottomSheet from './components/BottomSheet'
 import Select from './components/Select'
-import ResizeHandle, { MAX_VH, type PanelSize } from './components/ResizeHandle'
+import ResizeHandle, { EDGE_W, MAX_VH, type PanelSize } from './components/ResizeHandle'
 import { toast } from 'sonner'
 import Toasts from './components/Toasts'
 import Buddy from './components/Buddy'
@@ -88,6 +88,7 @@ export default function App() {
   const [bannerOff, setBannerOff] = useState(false)
   const [panelSize, setPanelSize] = useState<PanelSize>(loadPanelSize)
   const stacked = useMedia('(max-width: 820px)')
+  const side = settings.layout === 'side'
   const [stats, setStats] = useState<BuddyStats>(loadBuddyStats)
   const statsRef = useRef(stats)
   const mainRef = useRef<HTMLElement>(null)
@@ -551,11 +552,12 @@ export default function App() {
 
       <main
         ref={mainRef}
-        className={selection ? (stacked ? 'sheet-open' : 'with-panel') : ''}
+        className={selection ? (stacked ? 'sheet-open' : side ? 'with-side' : 'with-panel') : ''}
         style={
           {
             // capped so a saved size never swallows a smaller window
             // same ceilings ResizeHandle enforces while dragging (see MAX_VH / EDGE in that file)
+            '--panel-w': panelSize.w ? `min(${panelSize.w}px, calc(100vw - ${EDGE_W}px))` : undefined,
             '--panel-h': panelSize.h ? `min(${panelSize.h}px, ${MAX_VH * 100}vh)` : undefined,
           } as React.CSSProperties
         }
@@ -614,9 +616,9 @@ export default function App() {
         {selection && !stacked && (
           <ResizeHandle
             container={mainRef}
-            stacked
-            onResize={(px) => resizePanel({ h: px })}
-            onReset={() => resizePanel({ h: null })}
+            stacked={!side}
+            onResize={(px) => resizePanel(side ? { w: px } : { h: px })}
+            onReset={() => resizePanel(side ? { w: null } : { h: null })}
           />
         )}
         {selection && !stacked && (
@@ -727,10 +729,12 @@ export default function App() {
             display={display}
             era={settings.era}
             theme={settings.theme}
+            layout={settings.layout}
             groupBy={groupBy}
             groupChoices={groupChoices.map((g) => ({ value: g, label: GROUP_LABEL[g] }))}
             onEra={(era) => update({ era })}
             onTheme={(theme) => update({ theme })}
+            onLayout={(layout) => update({ layout })}
             onGroupBy={(g) => update({ groupBy: g })}
             onChange={(d) => update({ display: d })}
             onClose={() => setDialog(null)}
