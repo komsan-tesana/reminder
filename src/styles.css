@@ -368,3 +368,54 @@ main.sheet-open { padding-bottom: calc(34dvh + env(safe-area-inset-bottom)); }
 
 /* Focus-PO: marker on a calendar day whose plan rows match an imported PO */
 .po-mark { display: inline-block; max-width: 7.5em; margin-right: 4px; padding: 0 5px; overflow: hidden; border-radius: 999px; background: var(--accent-fill); color: #fff; font-size: 10.5px; line-height: 1.5; text-overflow: ellipsis; white-space: nowrap; vertical-align: middle; }
+
+/* ---------- motion (kept short: people work in this screen all day) ---------- */
+:root { --ease: cubic-bezier(0.2, 0.8, 0.2, 1); --t-fast: 120ms; --t-base: 200ms; --t-slow: 280ms; }
+@keyframes fade-in { from { opacity: 0; } }
+@keyframes fade-out { to { opacity: 0; } }
+@keyframes pop-in { from { opacity: 0; scale: 0.96; } }
+@keyframes pop-out { to { opacity: 0; scale: 0.96; } }
+@keyframes panel-in-x { from { opacity: 0; translate: 18px 0; } }
+@keyframes panel-in-y { from { opacity: 0; translate: 0 18px; } }
+@keyframes row-in { from { opacity: 0; } }
+
+/* detail panel: slides in from the side it sits on, and again (softly) when the day changes, then its rows fade in one by one */
+.panel { animation: panel-in-x var(--t-slow) var(--ease) both; view-transition-name: detail-panel; }
+main.with-panel .panel { animation-name: panel-in-y; }
+main.with-full .panel { animation-name: fade-in; }
+.panel tbody tr { animation: row-in var(--t-base) var(--ease) both; }
+.panel tbody tr:nth-child(2) { animation-delay: 25ms; }
+.panel tbody tr:nth-child(3) { animation-delay: 50ms; }
+.panel tbody tr:nth-child(4) { animation-delay: 75ms; }
+.panel tbody tr:nth-child(5) { animation-delay: 100ms; }
+.panel tbody tr:nth-child(6) { animation-delay: 125ms; }
+.panel tbody tr:nth-child(7) { animation-delay: 150ms; }
+.panel tbody tr:nth-child(8) { animation-delay: 175ms; }
+.panel tbody tr:nth-child(n + 9) { animation-delay: 200ms; }
+.panel td { transition: background-color var(--t-fast) ease; }
+
+/* switching between split and full-window view (View Transitions API) */
+::view-transition-group(detail-panel) { animation-duration: var(--t-slow); animation-timing-function: var(--ease); }
+::view-transition-old(root), ::view-transition-new(root) { animation-duration: var(--t-base); }
+
+/* dialogs, popovers, selects (Radix sets data-state) */
+.anim-overlay[data-state='open'] { animation: fade-in var(--t-base) ease-out; }
+.anim-overlay[data-state='closed'] { animation: fade-out var(--t-fast) ease-in forwards; }
+body > [role='dialog'][data-state='open'] { animation: pop-in var(--t-base) var(--ease); }
+body > [role='dialog'][data-state='closed'] { animation: pop-out var(--t-fast) ease-in forwards; }
+[data-radix-popper-content-wrapper] > [data-state='open'] { animation: pop-in var(--t-fast) var(--ease); transform-origin: var(--radix-popover-content-transform-origin, var(--radix-select-content-transform-origin, top center)); }
+[data-radix-popper-content-wrapper] > [data-state='closed'] { animation: pop-out 90ms ease-in forwards; }
+
+/* buttons and rows respond to hover and press */
+button { transition: background-color var(--t-fast) ease, border-color var(--t-fast) ease, color var(--t-fast) ease, box-shadow var(--t-fast) ease, scale 90ms ease; }
+button:hover:not(:disabled):not(.icon):not([role='checkbox']) { box-shadow: 0 1px 6px color-mix(in srgb, var(--accent) 28%, transparent); }
+button:active:not(:disabled):not([role='checkbox']):not(.rdp-day_button) { scale: 0.97; }
+tr.sel td, .panel tr.sel td { transition: background-color var(--t-base) ease; }
+.fc-host .day-selected { transition: box-shadow var(--t-base) ease; }
+
+@media (prefers-reduced-motion: reduce) {
+  .panel, .panel tbody tr, .anim-overlay, body > [role='dialog'], [data-radix-popper-content-wrapper] > * { animation: none !important; }
+  button, .panel td, tr.sel td, .fc-host .day-selected { transition: none !important; }
+  button:active { scale: none !important; }
+  ::view-transition-group(*), ::view-transition-old(*), ::view-transition-new(*) { animation: none !important; }
+}
