@@ -27,6 +27,9 @@ type Props = {
   onSelectDate: (date: string) => void
 }
 
+/** calendar width (px) under which the month grid shows day counts instead of chips */
+const NARROW_PX = 560
+
 type TitleArg = { date: { year: number; month: number; day: number } }
 
 export default function CalendarView({ shipments, era, groupBy, toneVisible, focusDate, poNos, compact, selectedDate, onSelectGroup, onSelectDate }: Props) {
@@ -34,7 +37,9 @@ export default function CalendarView({ shipments, era, groupBy, toneVisible, foc
   const host = useRef<HTMLDivElement>(null)
   const [viewType, setViewType] = useState('dayGridMonth')
   // phone: the month grid is too narrow for chips, so it shows counts; week and schedule are lists with the details
-  const monthCounts = compact && viewType === 'dayGridMonth'
+  // a calendar squeezed beside the detail panel is as cramped as a phone: below this width chips give way to count badges
+  const [narrow, setNarrow] = useState(false)
+  const monthCounts = (compact || narrow) && viewType === 'dayGridMonth'
   const groups = useMemo(() => buildGroups(shipments, groupBy), [shipments, groupBy])
   const byId = useMemo(() => new Map(groups.map((g) => [g.id, g])), [groups])
   // per-day totals for the compact layout; the badge takes the most urgent tone of the day
@@ -94,7 +99,10 @@ export default function CalendarView({ shipments, era, groupBy, toneVisible, foc
   useEffect(() => {
     const el = host.current
     if (!el) return
-    const ro = new ResizeObserver(() => ref.current?.getApi().updateSize())
+    const ro = new ResizeObserver(() => {
+      setNarrow(el.clientWidth < NARROW_PX)
+      ref.current?.getApi().updateSize()
+    })
     ro.observe(el)
     return () => ro.disconnect()
   }, [])
@@ -147,26 +155,24 @@ export default function CalendarView({ shipments, era, groupBy, toneVisible, foc
       events={events}
       dayMaxEvents={4}
       dayCellClassNames={(arg) => (selectedDate && dayjs(arg.date).format('YYYY-MM-DD') === selectedDate ? ['day-selected'] : [])}
-      dayCellContent={
-        monthCounts || marks.byDate.size
-          ? (arg) => {
-              const date = dayjs(arg.date).format('YYYY-MM-DD')
-              const d = monthCounts ? perDay.get(date) : undefined
-              const pos = marks.byDate.get(date)
-              return (
-                <>
-                  {pos && (
-                    <span className="po-mark" title={`PO ที่ตรงกับ plan วันนี้: ${pos.join(', ')}`}>
-                      📋{monthCounts ? '' : ` ${pos.length > 1 ? pos.length : pos[0]}`}
-                    </span>
-                  )}
-                  <span>{arg.dayNumberText}</span>
-                  {d && <span className={`day-count tone-${toneVisible[d.tone] ? d.tone : 'none'}`}>{d.n}</span>}
-                </>
-              )
-            }
-          : undefined
-      }
+      // always a function: FullCalendar keeps the old custom content when dayCellContent goes from a function back to
+      // undefined (it then drew the day number twice with a stale badge after the detail panel was closed)
+      dayCellContent={(arg) => {
+        const date = dayjs(arg.date).format('YYYY-MM-DD')
+        const d = monthCounts ? perDay.get(date) : undefined
+        const pos = marks.byDate.get(date)
+        return (
+          <>
+            {pos && (
+              <span className="po-mark" title={`PO ที่ตรงกับ plan วันนี้: ${pos.join(', ')}`}>
+                📋{monthCounts ? '' : ` ${pos.length > 1 ? pos.length : pos[0]}`}
+              </span>
+            )}
+            <span>{arg.dayNumberText}</span>
+            {d && <span className={`day-count tone-${toneVisible[d.tone] ? d.tone : 'none'}`}>{d.n}</span>}
+          </>
+        )
+      }}
       height="100%"
       eventDidMount={(info) => {
         // full name on hover; the chip itself is truncated in narrow cells

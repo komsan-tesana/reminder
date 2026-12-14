@@ -633,7 +633,7 @@ export default function App() {
             toneVisible={toneVisible}
             focusDate={focusDate}
             poNos={poNos}
-            compact={stacked || (side && !!selection)}
+            compact={stacked}
             selectedDate={selection?.date ?? null}
             onSelectGroup={pickGroup}
             onSelectDate={(date) => setSelection({ date, key: null })}
