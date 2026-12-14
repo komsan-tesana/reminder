@@ -80,7 +80,7 @@ select, input { border: 1px solid var(--line); background: var(--card); border-r
 main { flex: 1; min-height: 0; display: grid; grid-template-columns: 1fr; gap: 12px; padding: 12px; }
 main.with-panel { grid-template-columns: minmax(0, 1fr); grid-template-rows: minmax(240px, 1fr) 12px var(--panel-h, minmax(0, 42vh)); gap: 0; }
 /* side layout: a narrow calendar (day counts, easy to aim at) on the left, the detail panel takes the rest; a dragged width wins */
-main.with-side { --cal-w: clamp(340px, 32vw, 460px); grid-template-columns: minmax(0, 1fr) 12px var(--panel-w, calc(100% - var(--cal-w) - 12px)); grid-template-rows: minmax(0, 1fr); gap: 0; }
+main.with-side { --cal-w: clamp(340px, 46vw, 820px); grid-template-columns: minmax(0, 1fr) 12px var(--panel-w, calc(100% - var(--cal-w) - 12px)); grid-template-rows: minmax(0, 1fr); gap: 0; }
 main.with-side .fc-toolbar { flex-wrap: wrap; gap: 6px; }
 main.with-side .fc-toolbar-title { font-size: 1.1em; }
 /* full-window detail: the calendar stays mounted (its state survives) but is hidden; a date popover in the panel header replaces it */
