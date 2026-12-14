@@ -1,4 +1,4 @@
-import { useMemo, useState } from 'react'
+import { useMemo, useState, type ReactNode } from 'react'
 import {
   flexRender,
   getCoreRowModel,
@@ -47,13 +47,21 @@ type Props = {
   onDelete: (rows: Shipment[]) => void
   onRemind: (rows: Shipment[], date: string) => void
   onClose: () => void
+  /** previous / next day that has rows (null = none); drives the ◀ ▶ buttons */
+  prevDate?: string | null
+  nextDate?: string | null
+  onStep?: (dir: -1 | 1) => void
+  /** full-window mode: the calendar is hidden, so a date picker goes in the header and the toggle returns to the split view */
+  full?: boolean
+  onToggleFull?: () => void
+  picker?: ReactNode
   /** phone bottom sheet: rows as cards, actions pinned at the bottom */
   compact?: boolean
   /** compact only: the sheet is fully open, so the list may scroll */
   expanded?: boolean
 }
 
-export default function DetailPanel({ date, groupKeyFilter, shipments, era, groupBy, available: av, onShowWholeDay, onEdit, onDelete, onRemind, onClose, compact = false, expanded = true }: Props) {
+export default function DetailPanel({ date, groupKeyFilter, shipments, era, groupBy, available: av, onShowWholeDay, onEdit, onDelete, onRemind, onClose, prevDate, nextDate, onStep, full = false, onToggleFull, picker, compact = false, expanded = true }: Props) {
   const [q, setQ] = useState('')
   const [selected, setSelected] = useState<Set<string>>(new Set())
 
@@ -227,13 +235,29 @@ export default function DetailPanel({ date, groupKeyFilter, shipments, era, grou
   return (
     <aside className="panel" aria-label="รายละเอียดรายการ">
       <header>
-        <div>
+        {onStep && (
+          <div className="day-step">
+            <button className="icon" disabled={!prevDate} onClick={() => onStep(-1)} aria-label="วันก่อนหน้าที่มีรายการ" title={`${prevDate ? fmtDate(prevDate, era, 'D MMM YYYY') : ''} (←)`}>
+              ◀
+            </button>
+            <button className="icon" disabled={!nextDate} onClick={() => onStep(1)} aria-label="วันถัดไปที่มีรายการ" title={`${nextDate ? fmtDate(nextDate, era, 'D MMM YYYY') : ''} (→)`}>
+              ▶
+            </button>
+          </div>
+        )}
+        <div style={{ flex: 1 }}>
           <h2>{title}</h2>
           <p className="muted">
             {groupKeyFilter ? `กลุ่ม: ${groupKeyFilter} · ` : ''}
             {rows.length} รายการ · รวม {fmtQty(totalQty)}
           </p>
         </div>
+        {full && picker}
+        {onToggleFull && (
+          <button className="icon" onClick={onToggleFull} aria-label={full ? 'แสดงปฏิทิน' : 'ขยายรายละเอียดเต็มจอ'} title={full ? 'กลับไปแสดงปฏิทิน' : 'ขยายรายละเอียดเต็มจอ'}>
+            {full ? '⤡' : '⤢'}
+          </button>
+        )}
         <button className="icon" onClick={onClose} aria-label="ปิด">
           ✕
         </button>

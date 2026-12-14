@@ -34,11 +34,15 @@ export type DisplaySettings = { statusColors: boolean; tones: Record<Tone, ToneS
 /** the app cat (เปี๊ยก): shown or hidden, and whether it meows when poked */
 export type BuddySettings = { visible: boolean; sound: boolean; skin: string; outfit: string; toy: string }
 
-export type Settings = { era: Era; groupBy: GroupBy; theme: Theme; notify: NotifySettings; display: DisplaySettings; buddy: BuddySettings }
+/** where the detail panel sits on wide screens: under the calendar, or beside it (right) */
+export type PanelLayout = 'bottom' | 'side'
+
+export type Settings = { era: Era; groupBy: GroupBy; theme: Theme; layout: PanelLayout; notify: NotifySettings; display: DisplaySettings; buddy: BuddySettings }
 export const DEFAULT_SETTINGS: Settings = {
   era: 'BE',
   groupBy: 'customer',
   theme: 'system',
+  layout: 'side',
   notify: { enabled: false, time: '08:00', today: true, daysAhead: 1, sound: true },
   display: { statusColors: true, tones: DEFAULT_TONES },
   buddy: { visible: true, sound: false, skin: 'calico', outfit: 'none', toy: 'notoy' },
@@ -78,6 +82,7 @@ export function loadSettings(): Settings {
   return {
     ...s,
     theme: isTheme(s.theme) ? s.theme : 'system',
+    layout: s.layout === 'side' ? 'side' : 'bottom',
     notify,
     display: { statusColors: s.display?.statusColors ?? true, tones },
     buddy: { ...DEFAULT_SETTINGS.buddy, ...s.buddy },
@@ -137,6 +142,11 @@ export function loadBuddyStats(now: Date = new Date()): BuddyStats {
   return Array.isArray(raw.earned) ? stats : grandfather(stats, now)
 }
 export const saveBuddyStats = (s: BuddyStats) => write(BUDDY_KEY, s)
+
+const FULL_KEY = 'reminder.detailFull.v1'
+/** the detail panel fills the whole window (calendar hidden behind a date popover) */
+export const loadDetailFull = (): boolean => read<unknown>(FULL_KEY, false) === true
+export const saveDetailFull = (v: boolean) => write(FULL_KEY, v)
 
 export const savePanelSize = (s: { w: number | null; h: number | null }) => write(PANEL_KEY, s)
 
